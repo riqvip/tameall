@@ -18,13 +18,13 @@ jobs:
       contents: write
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Check that the tag matches the mod version
         run: test "v$(sed -n 's/^version=//p' gradle.properties)" = "$GITHUB_REF_NAME"
 
       - name: Download the tested jar
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: tameall-jar
           path: dist
