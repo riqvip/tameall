@@ -25,7 +25,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.Map;
 
 /** Server and client riding policy shared by interaction and movement hooks. */

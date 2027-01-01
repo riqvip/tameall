@@ -4,9 +4,9 @@ import dev.riqvip.tameall.companion.CompanionDurability;
 import dev.riqvip.tameall.companion.CompanionCombat;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import org.spongepowered.asm.mixin.Shadow;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -76,9 +76,8 @@ public abstract class MobMixin {
     }
 
     @Redirect(method = "burnUndead", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/item/ItemStack;setDamageValue(I)V"))
-    private void tameall$guardSunDamage(ItemStack stack, int value) {
-        Mob mob = (Mob) (Object) this;
-        if (!CompanionDurability.suppressDurability(mob)) stack.setDamageValue(value);
+            target = "Lnet/minecraft/world/item/ItemStack;hurtAndBreak(ILnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;)V"))
+    private void tameall$guardSunDamage(ItemStack stack, int amount, LivingEntity wearer, EquipmentSlot slot) {
+        if (!CompanionDurability.suppressDurability(wearer)) stack.hurtAndBreak(amount, wearer, slot);
     }
 }

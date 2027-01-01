@@ -13,11 +13,6 @@ public record MagicToggles(boolean sunlightProtection,
     /** New bonds keep survival-changing adaptations disabled. Endermen retain their vanilla pickup behavior. */
     public static final MagicToggles DEFAULT = new MagicToggles(false, false, false, false, true);
 
-    /** Compatibility constructor for callers compiled against the former three-toggle model. */
-    public MagicToggles(boolean sunlightProtection, boolean habitatAdaptation, boolean safeSpecialAbilities) {
-        this(sunlightProtection, habitatAdaptation, safeSpecialAbilities, safeSpecialAbilities, !safeSpecialAbilities);
-    }
-
     public MagicToggles withSunlightProtection(boolean value) {
         return new MagicToggles(value, drowningProtection, reusableExplosions, preventVexExpiry,
                 allowEndermanBlockPickup);
@@ -26,13 +21,6 @@ public record MagicToggles(boolean sunlightProtection,
     public MagicToggles withDrowningProtection(boolean value) {
         return new MagicToggles(sunlightProtection, value, reusableExplosions, preventVexExpiry,
                 allowEndermanBlockPickup);
-    }
-
-    /** Legacy accessor retained for old integrations; the UI calls this drowning protection. */
-    public boolean habitatAdaptation() { return drowningProtection; }
-
-    public MagicToggles withHabitatAdaptation(boolean value) {
-        return withDrowningProtection(value);
     }
 
     public MagicToggles withReusableExplosions(boolean value) {
@@ -48,9 +36,6 @@ public record MagicToggles(boolean sunlightProtection,
     public MagicToggles withAllowEndermanBlockPickup(boolean value) {
         return new MagicToggles(sunlightProtection, drowningProtection, reusableExplosions, preventVexExpiry, value);
     }
-
-    /** Legacy aggregate accessor retained while old saved data is migrated. */
-    public boolean safeSpecialAbilities() { return reusableExplosions || preventVexExpiry; }
 
     /** Legacy aggregate mutator maps the old switch to the two protected special abilities. */
     public MagicToggles withSafeSpecialAbilities(boolean value) {

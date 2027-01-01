@@ -152,7 +152,7 @@ public final class CompanionScreen extends Screen {
 
     private DarkButton movementButton(Component label, int offset, int x, int buttonWidth, Runnable action) {
         DarkButton button = addButton(label, x, movementY(offset), buttonWidth, 20, action);
-        button.visible = movementVisible(button.getY(), 20);
+        button.setVisible(movementVisible(button.getY(), 20));
         return button;
     }
 
@@ -234,7 +234,7 @@ public final class CompanionScreen extends Screen {
     }
 
     private void addAbility(Component label, CompanionAction action, boolean enabled, int row, String description) {
-        DarkButton button = addButton(Component.literal(label.getString() + (enabled ? " ON" : " OFF")),
+        DarkButton button = addButton(Component.literal(label.getString() + ": " + onOff(enabled)),
                 contentLeft, top + CONTENT_TOP + row * 26, widthPanel - 124, 20,
                 () -> toggle(action, !enabled));
         button.active = snapshot.cheatsAllowed() || enabled || action == CompanionAction.SET_ENDERMAN_BLOCK_PICKUP;
@@ -290,7 +290,7 @@ public final class CompanionScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (tab == Tab.MOVEMENT && event.button() == 0 && movementScrollBarContains(event.x(), event.y())) {
+        if (tab == Tab.MOVEMENT && event.isLeftMouse() && movementScrollBarContains(event.x(), event.y())) {
             draggingMovementScrollbar = true;
             updateMovementScroll(event.y());
             return true;
@@ -349,12 +349,12 @@ public final class CompanionScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (rename != null && rename.isFocused() && event.key() == 257) {
+        if (rename != null && rename.isFocused() && event.isConfirmation()) {
             saveNameIfChanged();
             rename.setFocused(false);
             return true;
         }
-        if (event.key() == 256) saveNameIfChanged();
+        if (event.isEscape()) saveNameIfChanged();
         return super.keyPressed(event);
     }
 
@@ -451,7 +451,7 @@ public final class CompanionScreen extends Screen {
     private String word(String value) { return value.toLowerCase(Locale.ROOT).replace('_', ' '); }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
         CompanionUiStyle.panel(g, left, top, widthPanel, heightPanel);
         g.text(font, title, left + 12, top + 12, CompanionUiStyle.TEXT, false);
         String name = CompanionNames.displayName(snapshot.displayName(), snapshot.creatureType());
@@ -473,6 +473,6 @@ public final class CompanionScreen extends Screen {
             g.fill(left + widthPanel - 9, thumbTop, left + widthPanel - 4,
                     thumbTop + thumbHeight, 0xFFAAAAAA);
         }
-        super.extractRenderState(g, mouseX, mouseY, delta);
+        super.extractRenderState(g);
     }
 }

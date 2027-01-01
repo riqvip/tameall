@@ -58,29 +58,14 @@ public record BondRecord(UUID bondId,
                         dead, 0), TargetSelection.fromLegacy(CompanionSettings.defaults().targetFilter()));
     }
 
-    public BondRecord located(UUID id, String dimensionName, BlockPoint point, long tick) {
-        return new BondRecord(bondId, ownerId, creatureType, id, dimensionName, point, false, CompanionPresence.ALIVE, tick,
-                snapshot, targetSelection);
-    }
-
     public BondRecord unloaded(String dimensionName, BlockPoint point, long tick) {
         return new BondRecord(bondId, ownerId, creatureType, entityId, dimensionName, point, false, CompanionPresence.UNLOADED, tick,
                 snapshot, targetSelection);
     }
 
-    public BondRecord deadAt(String dimensionName, BlockPoint point, long tick) {
-        return new BondRecord(bondId, ownerId, creatureType, null, dimensionName, point, true, CompanionPresence.DEAD, tick,
-                snapshot.markDead(), targetSelection);
-    }
-
     public BondRecord unknown(String dimensionName, BlockPoint point, long tick) {
         return new BondRecord(bondId, ownerId, creatureType, entityId, dimensionName, point, false,
                 CompanionPresence.UNKNOWN, tick, snapshot, targetSelection);
-    }
-
-    public BondRecord withSnapshot(CompanionState value, long tick) {
-        return new BondRecord(bondId, ownerId, creatureType, entityId, dimension, position,
-                value.dead(), value.dead() ? CompanionPresence.DEAD : presence, tick, value, targetSelection);
     }
 
     public BondRecord withTargetSelection(TargetSelection value, long tick) {

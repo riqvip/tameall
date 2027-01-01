@@ -2,7 +2,6 @@ package dev.riqvip.tameall.companion;
 
 import java.util.Collection;
 import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -53,12 +52,6 @@ public record TargetSelection(Set<String> includes, Set<String> excludes) {
 
     public boolean isEmpty() { return includes.isEmpty(); }
 
-    public String summary() {
-        if (isLegacyHostileOnly()) return "hostile";
-        if (isLegacyAllLiving()) return "all living";
-        return includes.size() + " include / " + excludes.size() + " exclude";
-    }
-
     public static boolean isValidShape(Collection<String> values) {
         if (values == null || values.size() > MAX_ENTRIES_PER_SIDE) return false;
         for (String value : values) {
@@ -72,8 +65,4 @@ public record TargetSelection(Set<String> includes, Set<String> excludes) {
         if (!isValidShape(values)) throw new IllegalArgumentException("invalid target selection " + name);
         return Set.copyOf(new LinkedHashSet<>(values));
     }
-
-    /** Wire/codec helper that preserves deterministic order for the screen. */
-    public List<String> includeList() { return List.copyOf(includes); }
-    public List<String> excludeList() { return List.copyOf(excludes); }
 }

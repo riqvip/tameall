@@ -1,10 +1,6 @@
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
-	id 'maven-publish'
 }
-
-version = project.version
-group = project.group
 
 base {
 	archivesName = 'tameall'
@@ -12,15 +8,6 @@ base {
 
 loom {
 	splitEnvironmentSourceSets()
-
-	runs {
-		gameTestServer {
-			server()
-			name 'TameAll GameTests'
-			vmArg '-Dfabric-api.gametest'
-			runDir 'build/gametest'
-		}
-	}
 
 	mods {
 		"tameall" {
@@ -36,14 +23,12 @@ dependencies {
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
-// Client regressions run in a separate test mod and are never shipped in the mod jar.
+// Tests live in a separate test mod and are never shipped in the mod jar.
 fabricApi {
 	configureTests {
 		createSourceSet = true
-		modId = 'tameall-client-tests'
-		enableGameTests = false
-		enableClientGameTests = true
-		clearRunDirectory = false
+		modId = 'tameall-tests'
+		eula = true
 	}
 }
 
@@ -57,26 +42,8 @@ processResources {
 
 tasks.withType(JavaCompile).configureEach {
 	options.release = 25
-	options.encoding = 'UTF-8'
-}
-
-java {
-	withSourcesJar()
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
 }
 
 jar {
-	inputs.property 'archivesName', project.base.archivesName
-	from('LICENSE') {
-		rename { "${it}_${project.base.archivesName.get()}" }
-	}
-}
-
-publishing {
-	publications {
-		create('mavenJava', MavenPublication) {
-			from components.java
-		}
-	}
+	from 'LICENSE'
 }

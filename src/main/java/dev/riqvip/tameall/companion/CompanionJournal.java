@@ -123,10 +123,4 @@ public final class CompanionJournal extends SavedData {
         put(current.withTargetSelection(selection, tick));
         return true;
     }
-
-    public BondRegistry asRegistry() {
-        BondRegistry registry = new BondRegistry();
-        records.values().forEach(registry::put);
-        return registry;
-    }
 }

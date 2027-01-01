@@ -4,7 +4,7 @@ import dev.riqvip.tameall.menu.CompanionMenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,12 +21,14 @@ public final class CompanionInventoryScreen extends AbstractContainerScreen<Comp
     }
 
     @Override protected void init() {
+        // Added before the slots: each slot group takes clicks across its whole bounding box, and the
+        // equipment group's box covers this button. leftPos/topPos are only set by super.init().
+        addRenderableWidget(new DarkButton(font, (width - imageWidth) / 2 + imageWidth - 24,
+                (height - imageHeight) / 2 + 6, 18, 18, Component.literal("×"), ignored -> onClose()));
         super.init();
-        addRenderableWidget(new DarkButton(font, leftPos + imageWidth - 24, topPos + 6, 18, 18,
-                Component.literal("×"), ignored -> onClose()));
     }
 
-    @Override public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    @Override public void extractBackground(GuiGraphicsExtractor g) {
         g.fillGradient(0, 0, width, height, 0xC0101010, 0xD0101010);
         CompanionUiStyle.panel(g, leftPos, topPos, imageWidth, imageHeight);
         g.fill(leftPos + 28, topPos + 18, leftPos + 96, topPos + 78, 0xFF171717);
@@ -45,21 +47,21 @@ public final class CompanionInventoryScreen extends AbstractContainerScreen<Comp
         g.fill(x + 2, y + 2, x + 16, y + 16, active ? 0xFF303030 : 0xFF1D1D1D);
     }
 
-    @Override public void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        super.extractContents(g, mouseX, mouseY, delta);
+    @Override public void extractContents(GuiGraphicsExtractor g) {
+        super.extractContents(g);
         Entity entity = Minecraft.getInstance().level == null ? null
                 : Minecraft.getInstance().level.getEntity(menu.entityId());
         if (entity instanceof LivingEntity living) {
             int scale = Math.max(18, Math.min(38, (int) (32.0F / Math.max(0.55F, living.getBbHeight()))));
             // Vanilla takes absolute corners, not width/height. Reversed corners
             // become negative GPU texture dimensions and crash on the first frame.
-            // The float arguments are vertical offset, mouse X, then mouse Y.
-            InventoryScreen.extractEntityInInventoryFollowsMouse(g, leftPos + 28, topPos + 18,
-                    leftPos + 96, topPos + 78, scale, 0.0F, mouseX, mouseY, living);
+            // The float arguments are scale, then vertical offset.
+            EntityPortraitWidget.extractEntityInInventoryFollowsMouse(g, leftPos + 28, topPos + 18,
+                    leftPos + 96, topPos + 78, scale, 0.0F, living);
         }
     }
 
-    @Override protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+    @Override protected void extractLabels(GuiGraphicsExtractor g) {
         // AbstractContainerScreen has already translated the pose to the panel.
         g.text(font, font.plainSubstrByWidth(title.getString(), 120), titleLabelX, titleLabelY,
                 CompanionUiStyle.TEXT, false);

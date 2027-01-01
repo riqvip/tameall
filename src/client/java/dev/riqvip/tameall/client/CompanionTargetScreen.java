@@ -303,7 +303,7 @@ public final class CompanionTargetScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == 256) {
+        if (event.isEscape()) {
             if (!dirty()) {
                 CompanionScreens.openLatest();
             } else {
@@ -338,9 +338,8 @@ public final class CompanionTargetScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mouseX = event.x();
         double mouseY = event.y();
-        int button = event.button();
         int trackX = left + panelWidth - 8;
-        if (button == 0 && mouseX >= trackX - 3 && mouseX <= trackX + 3
+        if (event.isLeftMouse() && mouseX >= trackX - 3 && mouseX <= trackX + 3
                 && mouseY >= rowTop && mouseY <= top + panelHeight - 34) {
             scrollbarDragging = true;
             updateScroll(mouseY);
@@ -379,7 +378,7 @@ public final class CompanionTargetScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
         CompanionUiStyle.panel(g, left, top, panelWidth, panelHeight);
         g.text(font, title, left + 12, top + 12, CompanionUiStyle.TEXT, false);
         g.text(font, Component.literal("Include and exclude groups or individual living mobs."),
@@ -418,7 +417,7 @@ public final class CompanionTargetScreen extends Screen {
                     left + 12, top + panelHeight - 45,
                     messageError ? CompanionUiStyle.ERROR : CompanionUiStyle.MUTED_TEXT, false);
         }
-        super.extractRenderState(g, mouseX, mouseY, delta);
+        super.extractRenderState(g);
     }
 
     private record Row(String id, String label, boolean header, boolean expanded) {

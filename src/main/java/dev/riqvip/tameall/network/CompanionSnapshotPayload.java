@@ -11,6 +11,7 @@ import dev.riqvip.tameall.companion.TargetFilter;
 import dev.riqvip.tameall.companion.TeleportMode;
 import dev.riqvip.tameall.menu.CompanionMenuSnapshot;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import java.util.List;
@@ -40,7 +41,7 @@ public record CompanionSnapshotPayload(CompanionMenuSnapshot snapshot, boolean o
         buf.writeBoolean(s.dead()); buf.writeVarLong(s.revision());
         buf.writeBoolean(s.cheatsAllowed());
         writeCapabilities(buf, s.capabilities());
-        buf.writeCollection(s.inventorySummary(), (b, item) -> b.writeUtf(item, 256));
+        ByteBufCodecs.stringUtf8(256).apply(ByteBufCodecs.list()).encode(buf, s.inventorySummary());
     }
 
     private static CompanionSnapshotPayload read(RegistryFriendlyByteBuf buf) {
@@ -55,7 +56,7 @@ public record CompanionSnapshotPayload(CompanionMenuSnapshot snapshot, boolean o
         long revision = buf.readVarLong();
         boolean cheatsAllowed = buf.readBoolean();
         CompanionCapabilities capabilities = readCapabilities(buf);
-        List<String> inventory = buf.readList(b -> b.readUtf(256));
+        List<String> inventory = ByteBufCodecs.stringUtf8(256).apply(ByteBufCodecs.list()).decode(buf);
         return new CompanionSnapshotPayload(new CompanionMenuSnapshot(bond, entity, type, name, health, max,
                 settings, inventory, dead, revision, cheatsAllowed, capabilities), openScreen);
     }
