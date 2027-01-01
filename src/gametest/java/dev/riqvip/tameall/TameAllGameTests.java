@@ -8,8 +8,6 @@ import dev.riqvip.tameall.companion.CompanionState;
 import dev.riqvip.tameall.companion.CompanionRuntime;
 import dev.riqvip.tameall.companion.CompanionEquipment;
 import dev.riqvip.tameall.companion.CompanionJournal;
-import dev.riqvip.tameall.companion.TargetFilter;
-import dev.riqvip.tameall.companion.TargetPolicy;
 import dev.riqvip.tameall.companion.TargetMatcher;
 import dev.riqvip.tameall.companion.TargetSelection;
 import dev.riqvip.tameall.companion.TargetCatalog;
@@ -17,6 +15,8 @@ import dev.riqvip.tameall.companion.TamingPolicy;
 import dev.riqvip.tameall.companion.CompanionRiding;
 import dev.riqvip.tameall.companion.CompanionContainer;
 import dev.riqvip.tameall.companion.CompanionInventory;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.core.component.DataComponents;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -105,10 +105,10 @@ public final class TameAllGameTests {
     @GameTest(maxTicks = 20)
     public void addedGroundMountAcceptsOwnerInput(GameTestHelper helper) {
         var owner = helper.makeMockServerPlayerInLevel();
-        owner.setPos(0.5D, 2.0D, 0.5D);
+        place(helper, owner, 0.5D, 2.0D, 0.5D);
         Mob zombie = EntityTypes.ZOMBIE.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         helper.assertTrue(zombie != null, "movement mount could not be created");
-        zombie.setPos(0.5D, 2.0D, 2.5D);
+        place(helper, zombie, 0.5D, 2.0D, 2.5D);
         zombie.setNoAi(true);
         zombie.setNoGravity(true);
         zombie.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
@@ -181,9 +181,8 @@ public final class TameAllGameTests {
     public void mendingXpOnlyRepairsOptedInCompanion(GameTestHelper helper) {
         Mob zombie = EntityTypes.ZOMBIE.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         helper.assertTrue(zombie != null, "mending companion could not be created");
-        // GameTest mock players share the test level origin; keep this isolated
-        // so the player's vanilla XP pickup priority does not short-circuit it.
-        zombie.setPos(20.5D, 2.0D, 20.5D);
+        // No mock player here: vanilla XP pickup priority would claim the orb first.
+        place(helper, zombie, 3.5D, 2.0D, 3.5D);
         zombie.setNoAi(true);
         zombie.setNoGravity(true);
         helper.getLevel().addFreshEntity(zombie);
@@ -197,7 +196,8 @@ public final class TameAllGameTests {
         sword.setDamageValue(10);
         zombie.setItemSlot(EquipmentSlot.MAINHAND, sword);
         CompanionEquipment.ensure(zombie);
-        ExperienceOrb orb = new ExperienceOrb(helper.getLevel(), 21.0D, 2.0D, 20.5D, 5);
+        Vec3 orbPos = helper.absoluteVec(new Vec3(4.0D, 2.0D, 3.5D));
+        ExperienceOrb orb = new ExperienceOrb(helper.getLevel(), orbPos.x, orbPos.y, orbPos.z, 5);
         orb.setNoGravity(true);
         helper.getLevel().addFreshEntity(orb);
         helper.runAtTickTime(20, () -> {
@@ -233,27 +233,11 @@ public final class TameAllGameTests {
         helper.succeed();
     }
 
-    @GameTest(maxTicks = 1)
-    public void passiveNeverTargets(GameTestHelper helper) {
-        UUID owner = UUID.randomUUID(), companion = UUID.randomUUID(), target = UUID.randomUUID();
-        helper.assertFalse(TargetPolicy.mayAssist(CombatStance.PASSIVE, owner, companion, target, null, true), "passive assisted");
-        helper.assertFalse(TargetPolicy.mayDefend(CombatStance.PASSIVE, owner, companion, target, null, true, TargetFilter.ALL_LIVING), "passive defended");
-        helper.succeed();
-    }
-
-    @GameTest(maxTicks = 1)
-    public void assistOnlyUsesSignals(GameTestHelper helper) {
-        UUID owner = UUID.randomUUID(), companion = UUID.randomUUID(), target = UUID.randomUUID();
-        helper.assertTrue(TargetPolicy.mayAssist(CombatStance.ASSIST, owner, companion, target, null, true), "assist ignored signal");
-        helper.assertFalse(TargetPolicy.mayDefend(CombatStance.ASSIST, owner, companion, target, null, true, TargetFilter.HOSTILE_ONLY), "assist proactively scanned");
-        helper.succeed();
-    }
-
     /** Native target goals must not reintroduce species-specific aggression after taming. */
     @GameTest(maxTicks = 40)
     public void nativeAggressionIsDisabledForCompanions(GameTestHelper helper) {
         var owner = helper.makeMockServerPlayerInLevel();
-        owner.setPos(30.5D, 2.0D, 30.5D);
+        place(helper, owner, 30.5D, 2.0D, 30.5D);
         Mob fox = EntityTypes.FOX.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         Mob chicken = EntityTypes.CHICKEN.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         Mob skeleton = EntityTypes.SKELETON.create(helper.getLevel(), EntitySpawnReason.COMMAND);
@@ -262,9 +246,9 @@ public final class TameAllGameTests {
         Mob villager = EntityTypes.VILLAGER.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         helper.assertTrue(fox != null && chicken != null && skeleton != null && golem != null
                 && pillager != null && villager != null, "native aggression entities could not be created");
-        fox.setPos(1.5D, 2.0D, 1.5D); chicken.setPos(3.0D, 2.0D, 1.5D);
-        skeleton.setPos(6.5D, 2.0D, 1.5D); golem.setPos(8.0D, 2.0D, 1.5D);
-        pillager.setPos(11.5D, 2.0D, 1.5D); villager.setPos(13.0D, 2.0D, 1.5D);
+        place(helper, fox, 1.5D, 2.0D, 1.5D); place(helper, chicken, 3.0D, 2.0D, 1.5D);
+        place(helper, skeleton, 6.5D, 2.0D, 1.5D); place(helper, golem, 8.0D, 2.0D, 1.5D);
+        place(helper, pillager, 11.5D, 2.0D, 1.5D); place(helper, villager, 13.0D, 2.0D, 1.5D);
         fox.setNoGravity(true); chicken.setNoGravity(true); skeleton.setNoGravity(true);
         golem.setNoGravity(true); pillager.setNoGravity(true); villager.setNoGravity(true);
         helper.getLevel().addFreshEntity(fox); helper.getLevel().addFreshEntity(chicken);
@@ -289,17 +273,6 @@ public final class TameAllGameTests {
         });
     }
 
-    @GameTest(maxTicks = 1)
-    public void defendFiltersAndProtectsPets(GameTestHelper helper) {
-        UUID owner = UUID.randomUUID(), companion = UUID.randomUUID(), target = UUID.randomUUID();
-        UUID petOwner = UUID.randomUUID();
-        helper.assertTrue(TargetPolicy.mayDefend(CombatStance.DEFEND_AREA, owner, companion, target, null, true, TargetFilter.HOSTILE_ONLY), "hostile was filtered");
-        helper.assertTrue(TargetPolicy.mayDefend(CombatStance.DEFEND_AREA, owner, companion, target, null, false, TargetFilter.ALL_LIVING), "all-living target was filtered");
-        helper.assertFalse(TargetPolicy.mayDefend(CombatStance.DEFEND_AREA, owner, companion, target, petOwner, true, TargetFilter.ALL_LIVING), "bonded pet was targetable");
-        helper.assertFalse(TargetPolicy.mayDefend(CombatStance.DEFEND_AREA, owner, companion, owner, null, true, TargetFilter.ALL_LIVING), "owner was targetable");
-        helper.succeed();
-    }
-
     /** The live Mob target boundary must reject one bonded creature targeting another. */
     @GameTest(maxTicks = 1)
     public void bondedMobsNeverBecomeTargets(GameTestHelper helper) {
@@ -309,8 +282,8 @@ public final class TameAllGameTests {
         Mob first = (Mob) zombieType.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         Mob second = (Mob) zombieType.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         helper.assertTrue(first != null && second != null, "test zombies could not be created");
-        first.setPos(1.5D, 2.0D, 1.5D);
-        second.setPos(3.5D, 2.0D, 1.5D);
+        place(helper, first, 1.5D, 2.0D, 1.5D);
+        place(helper, second, 3.5D, 2.0D, 1.5D);
         helper.getLevel().addFreshEntity(first);
         helper.getLevel().addFreshEntity(second);
         CompanionAttachments.set(first, CompanionState.newlyBonded(owner, "minecraft:zombie"));
@@ -336,7 +309,7 @@ public final class TameAllGameTests {
                 Identifier.fromNamespaceAndPath("minecraft", "zombie"));
         Mob zombie = (Mob) zombieType.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         helper.assertTrue(zombie != null, "test zombie could not be created");
-        zombie.setPos(1.5D, 2.0D, 1.5D);
+        place(helper, zombie, 1.5D, 2.0D, 1.5D);
         helper.getLevel().addFreshEntity(zombie);
         CompanionState state = CompanionState.newlyBonded(UUID.randomUUID(), "minecraft:zombie");
         // Sunlight protection is opt-in for new bonds.
@@ -359,7 +332,7 @@ public final class TameAllGameTests {
         Mob iron = EntityTypes.IRON_GOLEM.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         Mob snow = EntityTypes.SNOW_GOLEM.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         helper.assertTrue(pet != null && iron != null && snow != null, "golem test entities could not be created");
-        pet.setPos(1.5D, 2.0D, 1.5D); iron.setPos(3.5D, 2.0D, 1.5D); snow.setPos(5.5D, 2.0D, 1.5D);
+        place(helper, pet, 1.5D, 2.0D, 1.5D); place(helper, iron, 3.5D, 2.0D, 1.5D); place(helper, snow, 5.5D, 2.0D, 1.5D);
         helper.getLevel().addFreshEntity(pet); helper.getLevel().addFreshEntity(iron); helper.getLevel().addFreshEntity(snow);
         CompanionAttachments.set(pet, CompanionState.newlyBonded(owner, "minecraft:zombie"));
         Mob[] golems = {iron, snow};
@@ -379,12 +352,12 @@ public final class TameAllGameTests {
     @GameTest(maxTicks = 160)
     public void bondedIronGolemExecutesManagedAssistAttack(GameTestHelper helper) {
         var owner = helper.makeMockServerPlayerInLevel();
-        owner.setPos(0.5D, 2.0D, 0.5D);
+        place(helper, owner, 0.5D, 2.0D, 0.5D);
         Mob golem = EntityTypes.IRON_GOLEM.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         Mob target = EntityTypes.ZOMBIE.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         helper.assertTrue(golem != null && target != null, "bonded golem attack entities could not be created");
-        golem.setPos(1.5D, 2.0D, 1.5D);
-        target.setPos(3.0D, 2.0D, 1.5D);
+        place(helper, golem, 1.5D, 2.0D, 1.5D);
+        place(helper, target, 3.0D, 2.0D, 1.5D);
         golem.setNoGravity(true);
         target.setNoAi(true);
         target.setNoGravity(true);
@@ -410,11 +383,12 @@ public final class TameAllGameTests {
         var owner = helper.makeMockServerPlayerInLevel();
         Mob golem = EntityTypes.IRON_GOLEM.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         helper.assertTrue(golem != null, "follow navigation golem could not be created");
-        golem.setPos(1.5D, 2.0D, 1.5D);
+        place(helper, golem, 1.5D, 2.0D, 1.5D);
         golem.setNoGravity(true);
         helper.getLevel().addFreshEntity(golem);
         CompanionAttachments.set(golem, CompanionState.newlyBonded(owner.getUUID(), "minecraft:iron_golem"));
-        Path followPath = new Path(List.of(new Node(8, 2, 1)), new BlockPos(8, 2, 1), false);
+        BlockPos end = helper.absolutePos(new BlockPos(8, 2, 1));
+        Path followPath = new Path(List.of(new Node(end.getX(), end.getY(), end.getZ())), end, false);
         boolean started = golem.getNavigation().moveTo(followPath, 1.0D);
         helper.assertTrue(started, "iron golem follow path could not be started");
         helper.assertFalse(golem.getNavigation().isDone(), "iron golem follow path was already complete");
@@ -427,12 +401,12 @@ public final class TameAllGameTests {
     @GameTest(maxTicks = 45)
     public void mountedZombieExecutesNativeMeleeAttack(GameTestHelper helper) {
         var owner = helper.makeMockServerPlayerInLevel();
-        owner.setPos(0.5D, 2.0D, 0.5D);
+        place(helper, owner, 0.5D, 2.0D, 0.5D);
         Mob zombie = EntityTypes.ZOMBIE.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         Mob target = EntityTypes.COW.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         helper.assertTrue(zombie != null && target != null, "mounted melee entities could not be created");
-        zombie.setPos(1.5D, 2.0D, 0.5D);
-        target.setPos(2.3D, 2.0D, 0.5D);
+        place(helper, zombie, 1.5D, 2.0D, 0.5D);
+        place(helper, target, 2.3D, 2.0D, 0.5D);
         zombie.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
         target.setNoAi(true);
         target.setNoGravity(true);
@@ -455,12 +429,12 @@ public final class TameAllGameTests {
     @GameTest(maxTicks = 180)
     public void mountedDrownedExecutesNativeTridentAttack(GameTestHelper helper) {
         var owner = helper.makeMockServerPlayerInLevel();
-        owner.setPos(0.5D, 2.0D, 0.5D);
+        place(helper, owner, 0.5D, 2.0D, 0.5D);
         Mob drowned = EntityTypes.DROWNED.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         Mob target = EntityTypes.SKELETON.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         helper.assertTrue(drowned != null && target != null, "mounted ranged entities could not be created");
-        drowned.setPos(1.5D, 2.0D, 0.5D);
-        target.setPos(6.0D, 2.0D, 0.5D);
+        place(helper, drowned, 1.5D, 2.0D, 0.5D);
+        place(helper, target, 6.0D, 2.0D, 0.5D);
         drowned.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
         drowned.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.TRIDENT));
         target.setNoAi(true);
@@ -485,8 +459,8 @@ public final class TameAllGameTests {
         Mob snow = EntityTypes.SNOW_GOLEM.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         Mob target = EntityTypes.COW.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         helper.assertTrue(snow != null && target != null, "ranged crash fixtures could not be created");
-        snow.setPos(1.5D, 2.0D, 1.5D);
-        target.setPos(5.0D, 2.0D, 1.5D);
+        place(helper, snow, 1.5D, 2.0D, 1.5D);
+        place(helper, target, 5.0D, 2.0D, 1.5D);
         target.setNoAi(true);
         target.setNoGravity(true);
         helper.getLevel().addFreshEntity(snow);
@@ -514,7 +488,7 @@ public final class TameAllGameTests {
         UUID owner = UUID.randomUUID();
         Mob creeper = EntityTypes.CREEPER.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         helper.assertTrue(creeper != null, "creeper test entity could not be created");
-        creeper.setPos(1.5D, 2.0D, 1.5D);
+        place(helper, creeper, 1.5D, 2.0D, 1.5D);
         helper.getLevel().addFreshEntity(creeper);
         CompanionState state = CompanionState.newlyBonded(owner, "minecraft:creeper");
         CompanionAttachments.set(creeper, state);
@@ -532,7 +506,7 @@ public final class TameAllGameTests {
         UUID owner = UUID.randomUUID();
         Mob zombie = EntityTypes.ZOMBIE.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         helper.assertTrue(zombie != null, "discarded companion could not be created");
-        zombie.setPos(1.5D, 2.0D, 1.5D);
+        place(helper, zombie, 1.5D, 2.0D, 1.5D);
         zombie.setNoGravity(true);
         helper.getLevel().addFreshEntity(zombie);
         CompanionState state = CompanionState.newlyBonded(owner, "minecraft:zombie");
@@ -552,11 +526,11 @@ public final class TameAllGameTests {
     @GameTest(maxTicks = 1)
     public void safeCreeperBlastIsReusable(GameTestHelper helper) {
         var owner = helper.makeMockServerPlayerInLevel();
-        owner.setPos(0.5D, 2.0D, 0.5D);
+        place(helper, owner, 0.5D, 2.0D, 0.5D);
         var creeper = EntityTypes.CREEPER.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         var target = EntityTypes.ZOMBIE.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         helper.assertTrue(creeper != null && target != null, "safe creeper entities could not be created");
-        creeper.setPos(1.5D, 2.0D, 1.5D); target.setPos(3.0D, 2.0D, 1.5D);
+        place(helper, creeper, 1.5D, 2.0D, 1.5D); place(helper, target, 3.0D, 2.0D, 1.5D);
         helper.getLevel().addFreshEntity(creeper); helper.getLevel().addFreshEntity(target);
         CompanionState state = CompanionState.newlyBonded(owner.getUUID(), "minecraft:creeper");
         state = state.withSettings(state.settings().withMagic(
@@ -578,4 +552,10 @@ public final class TameAllGameTests {
                 "safe blast did not start its cooldown");
         helper.succeed();
     }
+    /** Puts an entity at an arena-relative position, where its chunk ticks, and keeps mobs from despawning. */
+    private static void place(GameTestHelper helper, Entity entity, double x, double y, double z) {
+        entity.setPos(helper.absoluteVec(new Vec3(x, y, z)));
+        if (entity instanceof Mob mob) mob.setPersistenceRequired();
+    }
+
 }

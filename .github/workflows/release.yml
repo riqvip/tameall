@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: ./.github/workflows/build.yml
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Check that the tag matches the mod version
+        run: test "v$(sed -n 's/^version=//p' gradle.properties)" = "$GITHUB_REF_NAME"
+
+      - name: Download the tested jar
+        uses: actions/download-artifact@v4
+        with:
+          name: tameall-jar
+          path: dist
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          minecraft=$(sed -n 's/^minecraft_version=//p' gradle.properties)
+          (cd dist && sha256sum *.jar > SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --verify-tag \
+            --title "TameAll $GITHUB_REF_NAME" \
+            --notes "For Minecraft $minecraft on Fabric." \
+            --generate-notes

@@ -24,10 +24,10 @@ final class DarkButton extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         int background = !active ? 0xFF292929
-                : isHoveredOrFocused() ? 0xFF505050 : 0xFF3A3A3A;
-        int edge = !active ? 0xFF414141 : isHoveredOrFocused() ? 0xFF909090 : 0xFF696969;
+                : isHighlighted() ? 0xFF505050 : 0xFF3A3A3A;
+        int edge = !active ? 0xFF414141 : isHighlighted() ? 0xFF909090 : 0xFF696969;
         graphics.fill(getX(), getY(), getRight(), getBottom(), edge);
         graphics.fill(getX() + 1, getY() + 1, getRight() - 1, getBottom() - 1, background);
         String label = font.plainSubstrByWidth(getMessage().getString(), Math.max(0, width - 10));
@@ -39,12 +39,12 @@ final class DarkButton extends AbstractWidget {
 
     @Override
     public void onClick(MouseButtonEvent event, boolean doubleClick) {
-        if (active && event.button() == 0) pressHandler.press(this);
+        if (active && event.isLeftMouse()) pressHandler.press(this);
     }
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (active && isFocused() && (event.key() == 257 || event.key() == 32)) {
+        if (active && isFocused() && event.isSelection()) {
             pressHandler.press(this);
             return true;
         }

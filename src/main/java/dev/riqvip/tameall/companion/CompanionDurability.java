@@ -49,7 +49,7 @@ public final class CompanionDurability {
         }
     }
 
-    /** Completes the weapon component's post-hit durability operation omitted by Mob in 26.2. */
+    /** Completes the weapon component's post-hit durability operation that vanilla Mob omits. */
     public static void postWeaponHit(Mob attacker, LivingEntity target) {
         if (!useDurability(attacker)) return;
         ItemStack weapon = attacker.getWeaponItem();

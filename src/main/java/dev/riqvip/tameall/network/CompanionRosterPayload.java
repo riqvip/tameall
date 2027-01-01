@@ -120,6 +120,5 @@ public record CompanionRosterPayload(List<Entry> entries, boolean openScreen) im
         }
 
         public boolean dead() { return presence == CompanionPresence.DEAD; }
-        public boolean available() { return presence == CompanionPresence.ALIVE; }
     }
 }

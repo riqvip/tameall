@@ -23,9 +23,6 @@ public record CompanionSettings(CompanionMode mode,
     public static final int DEFAULT_GUARD_RADIUS = 16;
     /** Shared Follow/Guard operating area; the UI deliberately accepts three digits. */
     public static final int MAX_GUARD_RADIUS = 999;
-    public static final int MIN_AREA_RADIUS = MIN_GUARD_RADIUS;
-    public static final int DEFAULT_AREA_RADIUS = DEFAULT_GUARD_RADIUS;
-    public static final int MAX_AREA_RADIUS = MAX_GUARD_RADIUS;
     public static final double MIN_PICKUP_RADIUS = 1.0D;
     public static final double DEFAULT_PICKUP_RADIUS = 1.4D;
     public static final double MAX_PICKUP_RADIUS = 16.0D;
@@ -66,7 +63,6 @@ public record CompanionSettings(CompanionMode mode,
     }
 
     public int areaRadius() { return guardRadius; }
-    public CompanionSettings withAreaRadius(int value) { return withGuardRadius(value); }
 
     public CompanionSettings withMode(CompanionMode value) {
         return copy(value, stance, magic, nameplate, healthDisplay, guardRadius, targetFilter,

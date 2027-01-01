@@ -1,9 +1,12 @@
 {
   "schemaVersion": 1,
-  "id": "tameall-client-tests",
+  "id": "tameall-tests",
   "version": "1.0.0",
-  "environment": "client",
+  "environment": "*",
   "entrypoints": {
+    "fabric-gametest": [
+      "dev.riqvip.tameall.TameAllGameTests"
+    ],
     "fabric-client-gametest": [
       "dev.riqvip.tameall.client.CompanionInventoryClientTest",
       "dev.riqvip.tameall.client.CompanionRidingClientTest"

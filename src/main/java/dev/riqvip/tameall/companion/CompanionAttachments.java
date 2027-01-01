@@ -160,10 +160,6 @@ public final class CompanionAttachments {
         if (entity instanceof AttachmentTarget target) target.setAttached(TARGET_SELECTION, value);
     }
 
-    public static void clearTargetSelection(Entity entity) {
-        if (entity instanceof AttachmentTarget target) target.removeAttached(TARGET_SELECTION);
-    }
-
     public static Optional<VexLifetime> getVexLifetime(Entity entity) {
         if (!(entity instanceof AttachmentTarget target)) return Optional.empty();
         return Optional.ofNullable(target.getAttached(VEX_LIFETIME));

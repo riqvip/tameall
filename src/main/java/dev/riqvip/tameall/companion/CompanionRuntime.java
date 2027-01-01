@@ -26,20 +26,14 @@ import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.monster.Creeper;
-import net.minecraft.world.entity.monster.EnderMan;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.monster.Vex;
-import net.minecraft.world.entity.monster.warden.Warden;
-import net.minecraft.world.entity.monster.creaking.Creaking;
-import net.minecraft.world.entity.monster.cubemob.SulfurCube;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -62,25 +56,23 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.BiConsumer;
 import net.minecraft.world.entity.Entity.RemovalReason;
 
 /** Common server runtime for universal bonding and companion behaviour. */
 public final class CompanionRuntime {
     private static final double FOLLOW_TELEPORT_MULTIPLIER = 2.0D;
     private static final long LOST_SIGHT_PURSUIT_TICKS = 60L;
-    private static BiConsumer<ServerPlayer, LivingEntity> menuOpener = (player, entity) -> {};
     private static final Map<UUID, Long> LOST_SIGHT_AT = new HashMap<>();
     private static final Map<UUID, PendingRemoval> PENDING_REMOVALS = new HashMap<>();
 
     private record PendingRemoval(Entity entity, ServerLevel level, RemovalReason reason, long tick) {}
 
+    private static final double FAR_FROM_OWNER_DISTANCE_SQUARED = 32.0D * 32.0D;
+
     private CompanionRuntime() {}
 
     public static void initialize() {
         CompanionEquipment.ITEMS.toString();
-        menuOpener = (player, entity) -> CompanionAttachments.get(entity)
-                .ifPresent(state -> sendSnapshot(player, entity, state, true));
         UseEntityCallback.EVENT.register(CompanionRuntime::onUseEntity);
         ServerEntityEvents.ENTITY_LOAD.register(CompanionRuntime::onEntityLoad);
         ServerEntityEvents.ENTITY_UNLOAD.register(CompanionRuntime::onEntityUnload);
@@ -90,11 +82,6 @@ public final class CompanionRuntime {
         ServerLivingEntityEvents.AFTER_DAMAGE.register(CompanionRuntime::afterDamage);
         ServerTickEvents.START_LEVEL_TICK.register(CompanionRuntime::prepareLevel);
         ServerTickEvents.END_LEVEL_TICK.register(CompanionRuntime::tickLevel);
-    }
-
-    /** Client UI registers this callback; the server remains the sole authority. */
-    public static void setMenuOpener(BiConsumer<ServerPlayer, LivingEntity> opener) {
-        menuOpener = opener == null ? (player, entity) -> {} : opener;
     }
 
     public static void handleAction(ServerPlayer player, CompanionActionPayload payload) {
@@ -515,7 +502,8 @@ public final class CompanionRuntime {
             return InteractionResult.SUCCESS;
         }
         if (state != null && owner && player.isCrouching()) {
-            if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) menuOpener.accept(serverPlayer, living);
+            if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) CompanionAttachments.get(living)
+                    .ifPresent(current -> sendSnapshot(serverPlayer, living, current, true));
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
@@ -948,7 +936,7 @@ public final class CompanionRuntime {
             double distance = mob.distanceToSqr(owner);
             boolean teleport = switch (state.settings().teleportMode()) {
                 case OUTSIDE_AREA -> distance > radius * radius * FOLLOW_TELEPORT_MULTIPLIER * FOLLOW_TELEPORT_MULTIPLIER;
-                case FAR_FROM_OWNER -> distance > TeleportPolicy.FAR_DISTANCE_SQUARED;
+                case FAR_FROM_OWNER -> distance > FAR_FROM_OWNER_DISTANCE_SQUARED;
                 case NEVER -> false;
             };
             if (teleport) safeCatchUp(level, mob, owner);
@@ -1122,8 +1110,6 @@ public final class CompanionRuntime {
             else item.setItem(remainder);
         }
     }
-
-    private static boolean placeNearOwner(ServerLevel level, LivingEntity entity, Player owner) { return safeCatchUp(level, entity, owner); }
 
     private static boolean safeCatchUp(ServerLevel level, LivingEntity entity, Player owner) {
         BlockPos base = owner.blockPosition();

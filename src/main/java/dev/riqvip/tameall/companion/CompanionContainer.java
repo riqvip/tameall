@@ -15,7 +15,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.item.component.ItemContainerContents;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /** Physical cargo-container binding for a companion. */
@@ -44,15 +43,6 @@ public final class CompanionContainer {
     }
 
     public static boolean has(Entity entity) { return !get(entity).isEmpty(); }
-
-    /** Cargo is visible for legacy saves so old items can be withdrawn safely. */
-    public static boolean canUseCargo(LivingEntity entity) {
-        if (entity == null) return false;
-        if (CompanionAttachments.get(entity)
-                .map(state -> !state.settings().cargoContainerRequired())
-                .orElse(false)) return true;
-        return has(entity) || CompanionInventory.hasAnyItems(entity);
-    }
 
     /** New cargo may be inserted only with a container or the level-2 waiver. */
     public static boolean canStoreCargo(LivingEntity entity) {

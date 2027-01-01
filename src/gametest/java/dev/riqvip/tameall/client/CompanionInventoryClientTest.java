@@ -8,6 +8,7 @@ import dev.riqvip.tameall.menu.CompanionMenu;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -97,11 +98,37 @@ public final class CompanionInventoryClientTest implements FabricClientGameTest 
             context.waitTicks(5);
             context.takeScreenshot("companion-inventory-" + name + "-scale-" + scale + "-right");
         }
-        context.runOnClient(client -> client.player.closeContainer());
-        context.waitFor(client -> client.gui.screen() == null);
+        clickSlotAndCloseWithMouse(context);
         context.waitTicks(5);
         if ("cow".equals(name)) captureRoster(context, world);
         TameAll.LOGGER.info("PASS: {} tamed, Inventory opened, equipment synchronized, preview rendered at GUI scales 1/2/3", name);
+    }
+
+    /** Real mouse input, so slot handling and button codes are checked end to end. */
+    private void clickSlotAndCloseWithMouse(ClientGameTestContext context) {
+        setGuiScale(context, 2);
+        context.waitTicks(2);
+        clickPanel(context, 16, 16); // helmet slot
+        context.waitFor(client -> client.player.containerMenu.getCarried().is(Items.IRON_HELMET));
+        clickPanel(context, 16, 16);
+        context.waitFor(client -> client.player.containerMenu.getCarried().isEmpty()
+                && client.player.containerMenu.getSlot(0).getItem().is(Items.IRON_HELMET));
+        clickPanel(context, 161, 15); // close button
+        context.waitFor(client -> client.gui.screen() == null);
+    }
+
+    /** Clicks a point given relative to the 176x232 inventory panel. */
+    private void clickPanel(ClientGameTestContext context, int x, int y) {
+        double[] cursor = context.computeOnClient(client -> {
+            var window = client.getWindow();
+            double scale = window.getGuiScale();
+            return new double[]{((window.getGuiScaledWidth() - 176) / 2 + x) * scale,
+                    ((window.getGuiScaledHeight() - 232) / 2 + y) * scale};
+        });
+        context.getInput().setCursorPos(cursor[0], cursor[1]);
+        context.waitTicks(2);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(10);
     }
 
     private void setGuiScale(ClientGameTestContext context, int scale) {
@@ -169,7 +196,7 @@ public final class CompanionInventoryClientTest implements FabricClientGameTest 
             int left = (guiWidth - panelWidth) / 2;
             int top = (guiHeight - panelHeight) / 2;
             screen.mouseClicked(new MouseButtonEvent(left + 20, top + 47 + tab * 23 + 10,
-                    new MouseButtonInfo(0, 0)), false);
+                    new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
         });
         context.waitTicks(2);
     }
@@ -186,7 +213,7 @@ public final class CompanionInventoryClientTest implements FabricClientGameTest 
             int left = (guiWidth - panelWidth) / 2;
             int top = (guiHeight - panelHeight) / 2;
             screen.mouseClicked(new MouseButtonEvent(left + 112 + 10, top + 58 + offset + 10,
-                    new MouseButtonInfo(0, 0)), false);
+                    new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
         });
         context.waitTicks(2);
     }
@@ -204,18 +231,18 @@ public final class CompanionInventoryClientTest implements FabricClientGameTest 
             int top = (guiHeight - panelHeight) / 2;
             if ("Inventory".equals(label)) {
                 screen.mouseClicked(new MouseButtonEvent(left + 20, top + 47 + 4 * 23 + 10,
-                        new MouseButtonInfo(0, 0)), false);
+                        new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
                 return;
             }
             if ("Open Inventory".equals(label)) {
                 screen.mouseClicked(new MouseButtonEvent(left + 112 + 10, top + 58 + 10,
-                        new MouseButtonInfo(0, 0)), false);
+                        new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
                 return;
             }
             for (var child : screen.children()) {
                 if (child instanceof AbstractButton button && label.equals(button.getMessage().getString())) {
                     screen.mouseClicked(new MouseButtonEvent(button.getX() + 2, button.getY() + 2,
-                            new MouseButtonInfo(0, 0)), false);
+                            new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
                     return;
                 }
             }

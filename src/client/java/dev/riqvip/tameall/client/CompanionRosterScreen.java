@@ -105,7 +105,7 @@ public final class CompanionRosterScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         int trackX = left + panelWidth - 8;
-        if (event.button() == 0 && event.x() >= trackX - 3 && event.x() <= trackX + 3
+        if (event.isLeftMouse() && event.x() >= trackX - 3 && event.x() <= trackX + 3
                 && event.y() >= rowTop && event.y() <= top + panelHeight - 12) {
             draggingScrollbar = true;
             updateScroll(event.y());
@@ -137,7 +137,7 @@ public final class CompanionRosterScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
         CompanionUiStyle.panel(g, left, top, panelWidth, panelHeight);
         g.text(font, title, left + 12, top + 12, CompanionUiStyle.TEXT, false);
         g.text(font, Component.literal("Recall loads an unloaded companion when possible."),
@@ -167,7 +167,7 @@ public final class CompanionRosterScreen extends Screen {
             int thumbTop = trackTop + (trackBottom - trackTop - thumbHeight) * scrollOffset / max;
             g.fill(left + panelWidth - 9, thumbTop, left + panelWidth - 4, thumbTop + thumbHeight, 0xFFAAAAAA);
         }
-        super.extractRenderState(g, mouseX, mouseY, delta);
+        super.extractRenderState(g);
     }
 
     private int statusColor(CompanionPresence presence) {

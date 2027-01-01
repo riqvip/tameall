@@ -20,7 +20,6 @@ import java.util.List;
 /** Optional XP attraction used only to repair damaged Mending equipment. */
 public final class CompanionExperience {
     public static final double DEFAULT_RADIUS = CompanionSettings.DEFAULT_XP_RADIUS;
-    public static final double MAX_RADIUS = CompanionSettings.MAX_XP_RADIUS;
     private static final double PLAYER_PRIORITY_RADIUS = 8.0D;
     private static final double CONSUME_DISTANCE = 1.15D;
     private static final EquipmentSlot[] EQUIPMENT = {

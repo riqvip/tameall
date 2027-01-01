@@ -69,11 +69,11 @@ public final class CompanionMenu extends AbstractContainerMenu {
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
                 addSlot(new Slot(inventory, column + row * 9 + 9,
-                        8 + column * 18, 152 + row * 18));
+                        8 + column * 18, 152 + row * 18, Slot.Section.INVENTORY));
             }
         }
         for (int column = 0; column < 9; column++) {
-            addSlot(new Slot(inventory, column, 8 + column * 18, 210));
+            addSlot(new Slot(inventory, column, 8 + column * 18, 210, Slot.Section.HOTBAR));
         }
     }
 
@@ -90,8 +90,6 @@ public final class CompanionMenu extends AbstractContainerMenu {
     }
 
     public int entityId() { return entityId; }
-
-    public boolean isClientMenu() { return clientMenu; }
 
     @Override public boolean stillValid(Player player) {
         return clientMenu || companion.stillValid(player);
@@ -148,7 +146,7 @@ public final class CompanionMenu extends AbstractContainerMenu {
 
         private CompanionEquipmentSlot(Container container, LivingEntity entity, int index, int x, int y,
                                        EquipmentSlot equipmentSlot, Identifier emptyIcon) {
-            super(container, index, x, y);
+            super(container, index, x, y, Slot.Section.EQUIPMENT);
             this.emptyIcon = emptyIcon;
             this.equipmentSlot = equipmentSlot;
             this.entity = entity;
@@ -171,7 +169,7 @@ public final class CompanionMenu extends AbstractContainerMenu {
         }
 
         private CompanionHandSlot(Container container, int index, int x, int y, Identifier emptyIcon) {
-            super(container, index, x, y);
+            super(container, index, x, y, Slot.Section.EQUIPMENT);
             this.emptyIcon = emptyIcon;
         }
 
@@ -184,7 +182,7 @@ public final class CompanionMenu extends AbstractContainerMenu {
         private final LivingEntity entity;
 
         private CompanionSaddleSlot(Container container, LivingEntity entity, int index, int x, int y) {
-            super(container, index, x, y);
+            super(container, index, x, y, Slot.Section.EQUIPMENT);
             this.entity = entity;
         }
 
@@ -205,7 +203,7 @@ public final class CompanionMenu extends AbstractContainerMenu {
         private final LivingEntity entity;
 
         private CompanionCargoSlot(Container companion, LivingEntity entity, int index, int x, int y) {
-            super(companion, index, x, y);
+            super(companion, index, x, y, Slot.Section.CONTAINER);
             this.companion = companion;
             this.entity = entity;
             this.containerIndex = CONTAINER_SLOT;
@@ -227,7 +225,7 @@ public final class CompanionMenu extends AbstractContainerMenu {
         private final LivingEntity entity;
 
         private CompanionContainerSlot(Container container, LivingEntity entity, int index, int x, int y) {
-            super(container, index, x, y);
+            super(container, index, x, y, Slot.Section.EQUIPMENT);
             this.entity = entity;
         }
 

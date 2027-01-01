@@ -8,8 +8,4 @@ public enum CombatStance {
     ASSIST,
     /** Proactively scan the operating area for eligible targets. */
     DEFEND_AREA;
-
-    public static CombatStance defaultStance() {
-        return ASSIST;
-    }
 }

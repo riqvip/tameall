@@ -35,7 +35,5 @@ public final class CompanionClientRoster {
         if (active == screen) active = null;
     }
 
-    static void reopen() { open(lastEntries); }
-
     static void clear() { active = null; lastEntries = List.of(); }
 }

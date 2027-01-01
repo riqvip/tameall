@@ -5,6 +5,7 @@
     }
   },
   "display": {
+    "background": "minecraft:gui/advancements/backgrounds/husbandry",
     "icon": {
       "id": "tameall:gilded_wheat"
     },

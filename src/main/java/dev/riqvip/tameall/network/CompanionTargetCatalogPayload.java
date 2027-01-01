@@ -3,6 +3,7 @@ package dev.riqvip.tameall.network;
 import dev.riqvip.tameall.companion.TargetCatalog;
 import dev.riqvip.tameall.companion.TargetSelection;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
@@ -34,7 +35,7 @@ public record CompanionTargetCatalogPayload(UUID bondId, long revision,
             buf.writeUtf(entry.id(), TargetSelection.MAX_ENTRY_LENGTH);
             buf.writeUtf(entry.label(), 256);
             buf.writeUtf(entry.kind(), 32);
-            buf.writeCollection(entry.categories(), (b, category) -> b.writeUtf(category, 64));
+            ByteBufCodecs.stringUtf8(64).apply(ByteBufCodecs.list()).encode(buf, entry.categories());
         }
         writeSelection(buf, payload.selection());
     }
@@ -47,7 +48,7 @@ public record CompanionTargetCatalogPayload(UUID bondId, long revision,
         List<TargetCatalog.Entry> entries = new java.util.ArrayList<>(count);
         for (int i = 0; i < count; i++) {
             entries.add(new TargetCatalog.Entry(buf.readUtf(TargetSelection.MAX_ENTRY_LENGTH),
-                    buf.readUtf(256), buf.readUtf(32), buf.readList(b -> b.readUtf(64))));
+                    buf.readUtf(256), buf.readUtf(32), ByteBufCodecs.stringUtf8(64).apply(ByteBufCodecs.list()).decode(buf)));
         }
         return new CompanionTargetCatalogPayload(bond, revision, entries, readSelection(buf));
     }

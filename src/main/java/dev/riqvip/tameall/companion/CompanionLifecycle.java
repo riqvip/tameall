@@ -21,11 +21,6 @@ public final class CompanionLifecycle {
                 false, oldState.revision() + 1);
     }
 
-    /** Splitting mobs must not clone a bond; the original remains the one companion. */
-    public static CompanionState onSplit(CompanionState original) {
-        return Objects.requireNonNull(original, "original");
-    }
-
     public static CompanionState died(CompanionState state) {
         return Objects.requireNonNull(state, "state").markDead();
     }

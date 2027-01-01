@@ -2,7 +2,7 @@
 
 [![Build](https://github.com/riqvip/tameall/actions/workflows/build.yml/badge.svg)](https://github.com/riqvip/tameall/actions/workflows/build.yml)
 
-TameAll is a Fabric mod for Minecraft Java 26.2 that turns eligible living
+TameAll is a Fabric mod for Minecraft Java 26.4 that turns eligible living
 creatures into persistent, configurable companions while keeping their original
 entity, equipment, variant, and name.
 
@@ -58,50 +58,30 @@ entity, equipment, variant, and name.
   Shulker cargo stays packed in the shulker when it is removed.
 - Movement controls scroll when the minimized window cannot fit every option.
 
-## Development status
-
-TameAll `0.2.0` is an alpha prerelease. Starting with this release, the mod
-metadata and JAR use plain semantic versions; the `v` prefix is reserved for
-Git tags and GitHub release names. Alpha status is communicated by the GitHub
-prerelease label and release notes.
-The common and client source sets compile, all 27 server GameTests pass, and the
-client GameTest passes with inventory screenshots at multiple GUI scales plus a
-ridden zombie movement check. Manual visual riding and multiplayer checks remain
-separate from automated tests.
-Headless runs normally include narrator, OpenAL, and online-auth warnings.
-
 ## Requirements
 
-- Minecraft Java 26.2
-- Fabric Loader 0.19.5 or newer
-- Fabric API for Minecraft 26.2
+- Minecraft Java 26.4 or 26.4.1
+- Fabric Loader 0.20.1 or newer
+- Fabric API for your Minecraft version
 
 ## Building and testing
 
 Use Java 25 and run Gradle through the included wrapper:
 
 ```text
-./gradlew compileJava compileClientJava
-./gradlew runGameTestServer
-./gradlew runClientGameTest
-./gradlew build
+./gradlew build                # compiles, runs server tests, writes build/libs/
+./gradlew runClientGameTest    # client tests
 ```
 
-The release JAR is written to `build/libs/`.
+Contributor and agent notes are in [AGENTS.md](AGENTS.md).
 
-## Release track
+## Versions and releases
 
-Starting with `0.2.0`, TameAll uses plain SemVer values for Fabric metadata and
-JAR names. Git tags and GitHub release names use the `v` prefix, and GitHub's
-prerelease label identifies alpha and beta builds.
-
-- `0.2.0` — current alpha feature release.
-- `0.2.1` — compatible bugfix release for the `0.2.x` line.
-- `0.3.0` — next compatible feature release.
-- `1.0.0` — first stable release.
-
-The previous development package was named `v0.1.0-alpha.1`; it remains a
-historical release under that name.
+TameAll supports only the latest Minecraft release. Releases are stable
+[SemVer](https://semver.org/) versions published on the
+[releases page](https://github.com/riqvip/tameall/releases). For Minecraft 26.2,
+use [0.2.0](https://github.com/riqvip/tameall/releases/tag/v0.2.0), which gets no
+further updates.
 
 ## License
 
